@@ -1,0 +1,241 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── ENUMS ───────────────────────────────────────────────────
+
+enum Role {
+  Farmer
+  Expert
+  Admin
+  Buyer
+}
+
+enum FarmerProfileStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ProductRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ListingStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+}
+
+enum ExpertProfileStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ExpertDocumentType {
+  DEGREE
+  CERTIFICATION
+  LICENSE
+  IDENTITY
+}
+
+enum ExpertDocumentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+// ─── USER ────────────────────────────────────────────────────
+
+model User {
+  id                         String    @id @default(uuid())
+  email                      String    @unique
+  password                   String
+  name                       String
+  role                       Role      @default(Farmer)
+  isVerified                 Boolean   @default(false)
+  verificationToken          String?   @unique
+  verificationTokenExpiresAt DateTime?
+  approvalToken              String?   @unique
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  // Relations
+  farmerProfile   FarmerProfile?
+  expertProfile ExpertProfile?
+  productRequests ProductRequest[]
+  listingReviews  ListingReview[]
+}
+
+// ─── FARMER PROFILE ──────────────────────────────────────────
+
+model FarmerProfile {
+  id               String   @id @default(uuid())
+  userId           String   @unique
+  profilePicture   String?
+  bio              String?
+  farmName         String?
+  location         String
+  cropsGrown       String
+  identityDocument String?
+  rejectionReason  String?
+  contactNumber    String
+  isSubmitted      Boolean  @default(false)
+  status           FarmerProfileStatus @default(PENDING)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  user     User            @relation(fields: [userId], references: [id])
+  listings FarmerListing[]
+}
+
+// ─── CATEGORY ────────────────────────────────────────────────
+
+model Category {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  products        Product[]
+  productRequests ProductRequest[]
+}
+
+// ─── PRODUCT (global catalog) ────────────────────────────────
+
+model Product {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  categoryId      String
+  category        Category        @relation(fields: [categoryId], references: [id])
+
+  sourceRequestId String?         @unique
+  sourceRequest   ProductRequest? @relation("ApprovedRequest", fields: [sourceRequestId], references: [id])
+
+  listings FarmerListing[]
+}
+
+// ─── PRODUCT REQUEST this is before the approval process when approved then goes into the global catalog ──────────────────────────────────────────
+
+model ProductRequest {
+  id              String               @id @default(uuid())
+  name            String
+  slug            String
+  description     String?
+  status          ProductRequestStatus @default(PENDING)
+  rejectionReason String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  // Relations of one product request to one category and one user who requested it and if approved then one product in the global catalog
+  categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id])
+
+  requestedById String
+  requestedBy   User     @relation(fields: [requestedById], references: [id])
+
+  approvedProduct Product? @relation("ApprovedRequest")
+}
+
+// ─── FARMER LISTING ──────────────────────────────────────────
+
+model FarmerListing {
+  id             String        @id @default(uuid())
+  price          Decimal       @db.Decimal(10, 2)
+  quantity       Float
+  unit           String
+  images         String[]
+  status         ListingStatus @default(DRAFT)
+  availableFrom  DateTime?
+  availableUntil DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Relations
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  farmerId String
+  farmer   FarmerProfile @relation(fields: [farmerId], references: [id])
+
+  reviews ListingReview[]
+}
+
+// ─── LISTING REVIEW ──────────────────────────────────────────
+
+model ListingReview {
+  id        String  @id @default(uuid())
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  listingId String
+  listing   FarmerListing @relation(fields: [listingId], references: [id])
+
+  reviewerId String
+  reviewer   User   @relation(fields: [reviewerId], references: [id])
+}
+
+
+//model for the ExpertProfile
+
+model ExpertProfile {
+  id              String              @id @default(uuid())
+  userId          String              @unique
+  profilePicture  String?
+  bio             String
+  specialization  String[]
+  experienceYears Int
+  consultationFee Decimal             @default(0) @db.Decimal(10, 2)
+  availableFrom   DateTime?
+  availableTo     DateTime?
+  availableDays   String[]
+  contactNumber   String
+  status          ExpertProfileStatus @default(DRAFT)
+  rejectionReason String?
+ 
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  user      User             @relation(fields: [userId], references: [id])
+  documents ExpertDocument[]
+}
+
+model ExpertDocument {
+  id          String              @id @default(uuid())
+  expertId    String
+  name        String
+  type        ExpertDocumentType
+  fileUrl     String 
+  status      ExpertDocumentStatus @default(PENDING)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  rejectionReason String?
+  expert      ExpertProfile       @relation(fields: [expertId], references: [id])
+}
+
+// //to store the Reviews and ratings for the experts 
+// model ExpertReview{
+
+// }

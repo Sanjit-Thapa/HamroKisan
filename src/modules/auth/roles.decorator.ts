@@ -1,0 +1,5 @@
+import { SetMetadata } from "@nestjs/common"; // Import the SetMetadata function from the @nestjs/common package, which is used to create custom decorators in NestJS, allowing you to attach metadata to route handlers or controllers for various purposes such as role-based access control
+
+export const ROLES_KEY = 'roles'; // Define a constant key for the roles metadata, which will be used to store and retrieve role information in the custom Roles decorator
+
+export const Roles = (...roles: string[]) => SetMetadata(ROLES_KEY, roles); // Create a custom Roles decorator that takes a variable number of string arguments representing user roles and uses the SetMetadata function to attach this role information to the route handler or controller, allowing you to implement role-based access control in your NestJS application by checking the attached roles against the user's roles during request handling 
