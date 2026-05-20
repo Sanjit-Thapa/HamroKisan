@@ -30,3 +30,7 @@ export class CreateFarmerProfileDto {
   profilePicture?: string; // Cloudinary URL - optional until Cloudinary setup
 }
 
+// admin/users/93aaf681-6e19-49ab-85f0-b808768112cc/reject
+  // "location":"kathmandu",
+  // "contactNumber":"9876543210",
+  // "cropsGrown":"Maize rice"

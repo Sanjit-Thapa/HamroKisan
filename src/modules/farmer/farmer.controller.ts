@@ -27,3 +27,4 @@ export class FarmerController {
     return this.farmerService.submitProfile(FarmerProfileData,req.user.id); // Return the result of the farmer profile submission, allowing you to confirm that the route is working correctly and that only authorized users can access it
   }
 }
+

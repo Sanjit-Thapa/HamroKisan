@@ -24,6 +24,10 @@ export class AdminService {
 
     if (!farmerProfile) throw new NotFoundException('Farmer profile not found');
 
+    if(farmerProfile.status === FarmerProfileStatus.APPROVED){
+      throw new BadRequestException('Farmer profile is already approved');
+    }
+
     // Update profile status to APPROVED
     await this.prisma.farmerProfile.update({
       where: { id: id },
@@ -46,14 +50,17 @@ export class AdminService {
 
   async rejectFarmer(id: string, reason: string) {
     const farmerProfile = await this.prisma.farmerProfile.findUnique({
-      where: { userId: id },
+      where: { id: id },
       include: { user: true },
     });
     if (!farmerProfile) throw new NotFoundException('Farmer profile not found');
 
+    if (farmerProfile.status === FarmerProfileStatus.REJECTED) {
+      throw new BadRequestException('Farmer profile is already rejected');
+    }
     // Update status to REJECTED and save reason
     await this.prisma.farmerProfile.update({
-      where: { userId: id },
+      where: { id: id },
       data: {
         status: FarmerProfileStatus.REJECTED,
         rejectionReason: reason,

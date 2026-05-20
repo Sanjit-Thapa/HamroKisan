@@ -54,3 +54,4 @@ export class ProductRequestsController {
     return this.productRequestsService.reviewRequest(id, dto);
   }
 }
+//product-requests/1815170a-ad48-4c1e-9287-24ced940456a/review

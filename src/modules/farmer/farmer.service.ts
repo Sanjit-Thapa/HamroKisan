@@ -19,7 +19,6 @@ export class FarmerService {
   }
     
   async submitProfile(farmerProfileData: CreateFarmerProfileDto, userId: string) {  // ← string not number
-    console.log(userId, "userId in submit profile service"); // Log the user ID to the console for debugging purposes
     const existingProfile = await this.prisma.farmerProfile.findUnique({
       where: { userId: userId },
     });

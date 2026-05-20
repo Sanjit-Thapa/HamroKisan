@@ -69,7 +69,7 @@ export class ExpertProfileService {
     // Check if expert profile exists
    const profile =  await this.getProfile(userId);
   
-    if(profile.status === 'APPROVED' ){
+    if(profile.status === 'PENDING' ){
         throw new BadRequestException('Cannot upload documents ater profile submission. Please wait for admin review.');
     }
   
@@ -191,5 +191,5 @@ async submitForReview(userId: string) {
     };
   }
 
-  //Approval
+  //Approval and rejection logic will be handled in AdminService since only admin can approve or reject the profile. The service will update the profile status and send email notification to expert about the decision.
 }

@@ -8,6 +8,6 @@ import { AdminService } from '../admin/admin.service';
 @Module({
   imports: [PrismaModule,AdminModule],
   controllers: [FarmerController],
-  providers: [FarmerService,AdminService],
+  providers: [FarmerService,AdminService],// a
 })
 export class FarmerModule {}

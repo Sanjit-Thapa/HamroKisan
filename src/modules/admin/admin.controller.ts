@@ -58,3 +58,4 @@ export class AdminController {
     return this.adminService.reviewExpertProfile(id, dto);
   }
 }
+//http://localhost:3000/admin/users/e869d7a3-2fd2-49d9-8792-0082672e447a/approve

@@ -113,6 +113,7 @@ export class ProductRequestsService {
         category: true,
       },
     });
+    
     if (!request) throw new NotFoundException('Product request not found');
 
     // 2. Make sure it is still pending

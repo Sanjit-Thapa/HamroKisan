@@ -74,9 +74,16 @@ model User {
   expertProfile ExpertProfile?
   productRequests ProductRequest[]
   listingReviews  ListingReview[]
+  forumQuestions ForumQuestion[] @relation("QuestionAuthor") // one user can ask many questions in the forum and QuestionAuthor is the name of the relation to avoid confusion with the forumAnswers relation where one user can give many answers in the forum
+  forumAnswers   ForumAnswer[]   @relation("AnswerAuthor") // one user can give many answers in the forum
+
+  ForumAnswerLike ForumAnswerLike[]
+
+  ForumAnswerComment ForumAnswerComment[]
 }
 
-// ─── FARMER PROFILE ──────────────────────────────────────────
+
+// ─── FARMER PROFILE 
 
 model FarmerProfile {
   id               String   @id @default(uuid())
@@ -93,7 +100,6 @@ model FarmerProfile {
   status           FarmerProfileStatus @default(PENDING)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
-
   // Relations
   user     User            @relation(fields: [userId], references: [id])
   listings FarmerListing[]
@@ -239,3 +245,63 @@ model ExpertDocument {
 // model ExpertReview{
 
 // }
+
+//for the Forum Questions and Answers
+model ForumQuestion {
+  id        String   @id @default(uuid())
+  title     String
+  body      String
+  images    String[]
+  tags      String[] //tags are used to categorize the questions and make it easier for users to find relevant questions and answers in the forum and also to track the popularity of the questions
+
+  //to track the popularty
+  views    Int      @default(0)
+  askedById String
+  askedBy   User     @relation("QuestionAuthor", fields: [askedById], references: [id]) // one user can ask many questions in the forum
+  answers   ForumAnswer[] // one question can have many answers in the forum
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ForumAnswer {
+  id           String   @id @default(uuid())
+  body         String
+  images       String[]
+  questionId   String
+  question     ForumQuestion @relation(fields: [questionId], references: [id],onDelete: Cascade) //here cascading delete is used because if the question is deleted then all the answers related to that question should also be deleted
+  answeredById String
+  answeredBy   User     @relation("AnswerAuthor", fields: [answeredById], references: [id])
+
+  isEdited     Boolean  @default(false) // to track if the answer has been edited by the user or not and also to show the edited tag in the frontend if the answer has been edited by the user
+  //relations
+  likes ForumAnswerLike[] // one answer can have many likes in the forum
+  comments ForumAnswerComment[] // one answer can have many comments in the forum
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+
+model ForumAnswerLike {
+  id         String   @id @default(uuid())
+  answerId   String
+  
+  answer     ForumAnswer @relation(fields: [answerId], references: [id], onDelete: Cascade) //here cascading delete is used because if the answer is deleted then all the likes related to that answer should also be deleted
+  userId  String
+  user    User     @relation(fields: [userId], references: [id],onDelete: Cascade) //here cascading delete is used because if the user is deleted then all the likes related to that user should also be deleted
+  createdAt  DateTime @default(now())
+
+  //to prevent a user from liking the same answer multiple times
+  @@unique([answerId, userId]) //this is a compound unique constraint to ensure that a user can like an answer only once here answerId and userId together should be unique in the ForumAnswerLike table
+}
+
+//Forum commentsa and discussions
+model ForumAnswerComment {
+  id         String   @id @default(uuid())
+  answerId   String
+  answer     ForumAnswer @relation(fields: [answerId], references: [id], onDelete: Cascade) //here cascading delete is used because if the answer is deleted then all the comments related to that answer should also be deleted
+  userId     String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade) //here cascading delete is used because if the user is deleted then all the comments related to that user should also be deleted
+  body       String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

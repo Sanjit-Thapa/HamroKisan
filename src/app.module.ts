@@ -12,13 +12,14 @@ import { ProductRequestModule } from './modules/product-request/product-request.
 import { ProductListingsModule } from './modules/product-listings/product-listings.module';
 import {ListingReviewsModule} from './modules/listing-reviews/listing-reviews.module'
 import { ExpertProfileModule } from './modules/expert-profile/expert-profile.module';
+import { ForumModule } from './modules/forum/forum.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }), // Load environment variables globally, so they can be accessed in any module without needing to import ConfigModule again
     PrismaModule, // Import the PrismaModule to make it's one instance of the prisma services available in the AppModule to be used across the application without needing to import PrismaModule in every module that needs to use the prisma services
     UsersModule,
     ProductListingsModule, // Import the UsersModule to make it's controllers, service available in the AppModule
-    AuthModule, MailModule, AdminModule, FarmerModule, CategoriesModule, ProductsModule,ProductRequestModule,ListingReviewsModule,ExpertProfileModule // Import the AuthModule to make it's controllers, service available in the AppModule
+    AuthModule, MailModule, AdminModule, FarmerModule, CategoriesModule, ProductsModule,ProductRequestModule,ListingReviewsModule,ExpertProfileModule, ForumModule // Import the AuthModule to make it's controllers, service available in the AppModule
   ],
   controllers: [],
 })
