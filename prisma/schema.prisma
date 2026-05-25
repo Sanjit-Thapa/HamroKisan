@@ -214,8 +214,8 @@ model ExpertProfile {
   specialization  String[]
   experienceYears Int
   consultationFee Decimal             @default(0) @db.Decimal(10, 2)
-  availableFrom   DateTime?
-  availableTo     DateTime?
+  availableFrom   String?
+  availableTo     String?
   availableDays   String[]
   contactNumber   String
   status          ExpertProfileStatus @default(DRAFT)
